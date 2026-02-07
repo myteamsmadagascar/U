@@ -1,0 +1,1776 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>CRM Téléprospection B2C — Madagascar Télétravail</title>
+<meta name="theme-color" content="#0b57d0" />
+
+<!-- ✅ ADMIN -->
+<script>
+  const ADMIN_PASSWORD = "admin2026";
+</script>
+
+<!-- ✅ SheetJS (import/export Excel) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+:root{
+  --bg:#f6f9ff; --card:#fff; --text:#0b1220; --muted:rgba(11,18,32,.62);
+  --stroke:rgba(15,23,42,.10); --shadow:0 18px 60px rgba(0,0,0,.08);
+  --blue:#0b57d0; --cyan:#00c2ff; --gold:#d4af37; --red:#ff2d55; --green:#16a34a; --orange:#ff8a00; --purple:#7c3aed; --gray:#64748b;
+  --r:22px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text);
+  background:
+    radial-gradient(900px 520px at 10% 0%, rgba(11,87,208,.12), transparent 60%),
+    radial-gradient(900px 520px at 90% 20%, rgba(0,194,255,.10), transparent 60%),
+    linear-gradient(180deg,#ffffff 0%, var(--bg) 38%, #ffffff 100%);
+  min-height:100vh;
+}
+header{
+  position:sticky; top:0; z-index:20;
+  background:rgba(255,255,255,.84); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--stroke);
+}
+.topbar{
+  max-width:1200px; margin:0 auto; padding:12px 14px;
+  display:flex; gap:10px; align-items:center; justify-content:space-between;
+}
+.brand{display:flex; gap:10px; align-items:center}
+.logoImg{
+  width:52px; height:42px; border-radius:16px; object-fit:contain; background:#fff;
+  border:1px solid rgba(15,23,42,.10); box-shadow:0 12px 30px rgba(11,87,208,.12); padding:7px;
+}
+.title{line-height:1.05}
+.title b{display:block; font-size:15px}
+.title span{display:block; font-size:12px; color:var(--muted)}
+.pill{
+  font-size:12px; font-weight:950;
+  padding:8px 10px; border-radius:999px;
+  background:rgba(11,87,208,.08);
+  border:1px solid rgba(11,87,208,.16);
+  color:#06337a; white-space:nowrap;
+}
+.wrap{max-width:1200px; margin:0 auto; padding:14px 14px 110px}
+.card{
+  background:rgba(255,255,255,.94);
+  border:1px solid var(--stroke);
+  border-radius:var(--r);
+  box-shadow:var(--shadow);
+  padding:14px;
+}
+.hidden{display:none !important}
+.btn{
+  border:0; border-radius:16px; padding:11px 12px;
+  font-weight:950; cursor:pointer; transition:.15s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  user-select:none; text-decoration:none;
+}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:linear-gradient(135deg,var(--blue),#2f7bff); color:#fff; box-shadow:0 14px 32px rgba(11,87,208,.20)}
+.btn.ghost{background:#fff; border:1px solid var(--stroke); color:var(--text)}
+.btn.danger{background:linear-gradient(135deg,var(--red),#ff6b8a); color:#fff}
+.btn.warn{background:linear-gradient(135deg,var(--orange),#ffc14a); color:#211100}
+.btn.small{padding:9px 10px; border-radius:14px; font-size:13px}
+.btn:disabled{opacity:.55; cursor:not-allowed}
+
+.input, select, textarea{
+  width:100%; padding:12px 12px; border-radius:16px; border:1px solid var(--stroke);
+  background:#fff; outline:none; font-size:14px;
+  box-shadow:0 10px 22px rgba(0,0,0,.04);
+}
+textarea{min-height:92px; resize:vertical}
+label{font-size:12px; color:var(--muted); display:block; margin:10px 0 6px}
+
+.two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.three{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px}
+@media (max-width:980px){ .three{grid-template-columns:1fr} }
+@media (max-width:560px){ .two{grid-template-columns:1fr} }
+
+.chips{display:flex; gap:8px; flex-wrap:wrap}
+.chip{
+  border:1px solid var(--stroke); background:#fff; border-radius:999px;
+  padding:9px 12px; font-size:12px; font-weight:950; cursor:pointer;
+  box-shadow:0 10px 22px rgba(0,0,0,.04);
+}
+.chip.on{border-color:rgba(11,87,208,.30); box-shadow:0 14px 35px rgba(11,87,208,.10)}
+.divider{height:1px; background:rgba(15,23,42,.10); margin:10px 0}
+.hint{font-size:12px; color:var(--muted)}
+.muted{color:var(--muted)}
+
+.list{display:grid; gap:12px; margin-top:10px}
+.row{
+  border:1px solid var(--stroke); background:rgba(255,255,255,.97);
+  border-radius:24px; padding:12px; box-shadow:0 16px 55px rgba(0,0,0,.07);
+  position:relative; overflow:hidden;
+}
+.row::before{
+  content:""; position:absolute; inset:-2px;
+  background:radial-gradient(720px 260px at 10% 0%, rgba(11,87,208,.11), transparent 62%);
+  pointer-events:none; opacity:.75;
+}
+.row > *{position:relative}
+.rowTop{display:flex; gap:10px; align-items:flex-start; justify-content:space-between}
+.row h3{margin:0; font-size:15px}
+.meta{font-size:12px; color:var(--muted); margin-top:3px}
+.badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px}
+.badge{
+  font-size:11px; font-weight:950; padding:6px 10px; border-radius:999px;
+  background:#fff; border:1px solid var(--stroke);
+}
+.badge.blue{border-color:rgba(11,87,208,.22); background:rgba(11,87,208,.08); color:#06337a}
+.badge.green{border-color:rgba(22,163,74,.25); background:rgba(22,163,74,.10); color:#0a3d1a}
+.badge.red{border-color:rgba(255,45,85,.25); background:rgba(255,45,85,.10); color:#5a0014}
+.badge.orange{border-color:rgba(255,138,0,.28); background:rgba(255,138,0,.12); color:#5a2a00}
+.badge.gray{border-color:rgba(100,116,139,.22); background:rgba(100,116,139,.10); color:#223044}
+.badge.purple{border-color:rgba(124,58,237,.24); background:rgba(124,58,237,.10); color:#2f0b63}
+
+.rowActions{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.rowActions .btn{flex:1; min-width:160px}
+
+.selRow{margin-top:8px; display:flex; gap:10px; align-items:center; justify-content:space-between}
+.selBox{display:flex; gap:10px; align-items:center; font-size:12px; color:var(--muted); font-weight:950}
+.cb{width:20px; height:20px; accent-color:var(--blue);}
+
+.bottomNav{
+  position:fixed; left:0; right:0; bottom:0; z-index:20;
+  background:rgba(255,255,255,.88); backdrop-filter:blur(16px);
+  border-top:1px solid var(--stroke);
+  padding:10px 12px env(safe-area-inset-bottom);
+}
+.navIn{max-width:1200px; margin:0 auto; display:flex; gap:10px; flex-wrap:wrap}
+.navIn button,.navIn a{flex:1; min-width:170px}
+
+.modal{
+  position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.45);
+  display:flex; align-items:flex-end; justify-content:center; padding:12px;
+}
+.sheet{
+  width:100%; max-width:1200px; background:#fff; border-radius:26px;
+  border:1px solid rgba(15,23,42,.12); box-shadow:0 36px 120px rgba(0,0,0,.45);
+  max-height:92vh; overflow:auto; padding:12px;
+}
+.sheetHead{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap}
+.sheetHead h2{margin:0; font-size:16px}
+
+.toast{
+  position:fixed; left:50%; bottom:104px; transform:translateX(-50%);
+  background:rgba(11,18,32,.92); border:1px solid rgba(255,255,255,.16);
+  color:#fff; padding:10px 12px; border-radius:14px;
+  font-size:13px; font-weight:950; z-index:40; display:none; max-width:92vw;
+}
+
+/* Chat */
+.chatWrap{display:grid; gap:10px}
+.chatLog{
+  height:48vh; min-height:340px;
+  border:1px solid var(--stroke);
+  border-radius:18px;
+  padding:10px;
+  overflow:auto;
+  background:linear-gradient(180deg,#fff, rgba(0,0,0,.02));
+}
+.msg{
+  border:1px solid rgba(15,23,42,.10);
+  border-radius:16px;
+  padding:10px;
+  margin:8px 0;
+  background:#fff;
+  box-shadow:0 10px 22px rgba(0,0,0,.04);
+  position:relative;
+}
+.msgTop{display:flex; justify-content:space-between; gap:10px; align-items:center}
+.who{font-weight:950; font-size:13px}
+.time{font-size:11px; color:rgba(11,18,32,.56)}
+.bubble{margin-top:6px; font-size:13px; white-space:pre-wrap}
+.msgBtns{margin-top:8px; display:flex; gap:6px; flex-wrap:wrap}
+.attWrap{margin-top:8px; display:grid; gap:8px}
+.attImg{max-width:100%; border-radius:14px; border:1px solid rgba(15,23,42,.10)}
+.attAudio{width:100%}
+.badgeDot{
+  position:absolute; top:-6px; right:-6px;
+  background:#ff2d55; color:#fff;
+  border-radius:999px; font-size:11px;
+  padding:3px 7px; font-weight:950;
+  border:2px solid #fff;
+  display:none;
+}
+
+/* Login */
+.loginWrap{max-width:520px;margin:18px auto}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:12px;background:rgba(11,87,208,.08);border:1px solid rgba(11,87,208,.14);padding:2px 6px;border-radius:8px}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <img class="logoImg" src="logo.png" alt="Madagascar Télétravail" onerror="this.style.display='none'"/>
+      <div class="title">
+        <b>CRM Téléprospection B2C</b>
+        <span>Qualification fichiers</span>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+      <span id="countPill" class="pill">0 prospect(s)</span>
+
+      <!-- Script => ton lien -->
+      <a id="btnScriptLink" href="https://polecontact.com/Epargneaudit.html" target="_blank" class="btn ghost small">📋 Script</a>
+
+      <button id="btnChat" class="btn ghost small" style="position:relative">
+        💬 Équipe
+        <span id="chatBadge" class="badgeDot">0</span>
+      </button>
+
+      <button id="btnUser" class="btn ghost small">👤 Connexion</button>
+      <button id="btnLogoutTop" class="btn danger small hidden">🚪 Déconnexion</button>
+
+      <a href="reporting.html" target="_blank" class="btn ghost small">📊 Reporting</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="loginCard" class="card loginWrap">
+    <b style="font-weight:950">Connexion</b>
+    <div class="hint" style="margin-top:6px">
+      Choisis un rôle + un nom affiché. Mot de passe seulement pour <b>Admin</b>.
+    </div>
+
+    <div class="two" style="margin-top:10px">
+      <div>
+        <label>Rôle</label>
+        <select id="role" class="input">
+          <option>TA1</option>
+          <option>TA2</option>
+          <option>TA3</option>
+          <option>Superviseur</option>
+          <option>Client</option>
+          <option value="Admin">Admin</option>
+          <option value="Custom">Nom libre…</option>
+        </select>
+      </div>
+      <div>
+        <label>Nom affiché</label>
+        <input id="name" class="input" placeholder="Ex: Naomi / Agent 1 ..." />
+      </div>
+    </div>
+
+    <div id="customRoleBox" class="hidden">
+      <label>Nom du rôle (libre)</label>
+      <input id="customRole" class="input" placeholder="Ex: Quality / Coach ..." />
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <label>Mot de passe Admin</label>
+      <input id="adminPass" type="password" class="input" placeholder="(obligatoire pour Admin)" />
+      
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button id="btnLogin" class="btn primary" style="flex:1">Se connecter</button>
+      <button id="btnLogout" class="btn danger hidden" style="flex:1">Se déconnecter</button>
+    </div>
+
+    <div id="loginMsg" class="hint" style="margin-top:10px"></div>
+  </section>
+
+  <!-- CRM -->
+  <section id="crmCard" class="card hidden">
+    <div class="three">
+      <div>
+        <label>Recherche</label>
+        <input id="q" class="input" placeholder="Nom, ville, tel, email…" />
+      </div>
+      <div>
+        <label>Statut</label>
+        <select id="statusFilter" class="input"></select>
+      </div>
+      <div>
+        <label>Filtres rapides</label>
+        <div class="chips">
+          <button class="chip" id="chipRecall">À rappeler</button>
+          <button class="chip" id="chipToday">À faire aujourd’hui</button>
+          <button class="chip" id="chipRdv">RDV OK</button>
+          <button class="chip" id="chipDone">Traité</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div class="selBox">
+        <input id="cbAll" type="checkbox" class="cb"/>
+        <span>Tout sélectionner (liste)</span>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button id="btnAdd" class="btn primary small">+ Ajouter</button>
+        <button id="btnImport" class="btn ghost small">📥 Importer</button>
+        <button id="btnExport" class="btn ghost small">📤 Exporter Excel</button>
+        <button id="btnDedup" class="btn warn small">🧹 Supprimer doublons</button>
+        <button id="btnDeleteSel" class="btn danger small" disabled>🗑 Supprimer sélection</button>
+        <button id="btnWipeDB" class="btn danger small hidden">🧨 Tout supprimer (BDD)</button>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:8px">
+      Stockage local navigateur. Pour multi-appareils réel : Firebase/serveur (à brancher ensuite).
+    </div>
+
+    <div class="list" id="list"></div>
+    <div id="empty" class="hint hidden" style="text-align:center;margin-top:18px">Aucun résultat.</div>
+  </section>
+
+</div>
+
+<!-- bottom nav -->
+<div id="bottomNav" class="bottomNav hidden">
+  <div class="navIn">
+    <button class="btn ghost small" id="navTop">⬆ Haut</button>
+    <button class="btn primary small" id="navAdd2">+ Prospect</button>
+    <a class="btn ghost small" href="https://polecontact.com/Epargneaudit.html" target="_blank">📋 Script</a>
+    <button class="btn ghost small" id="navChat2" style="position:relative">
+      💬 Écrire à l'équipe
+      <span id="chatBadge2" class="badgeDot">0</span>
+    </button>
+  </div>
+</div>
+
+<!-- MODAL prospect -->
+<div id="modal" class="modal hidden" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheetHead">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost small" id="btnBackProspect">⬅ Retour</button>
+        <h2 id="modalTitle">Ajouter un prospect</h2>
+      </div>
+      <button class="btn ghost small" id="btnClose">Fermer</button>
+    </div>
+    <div class="divider"></div>
+
+    <div class="two">
+      <div><label>Nom</label><input id="f_nom" class="input" placeholder="(optionnel)" /></div>
+      <div><label>Prénom</label><input id="f_prenom" class="input" placeholder="(optionnel)" /></div>
+
+      <div><label>Mobile</label><input id="f_mobile" class="input" inputmode="tel" placeholder="(optionnel)" /></div>
+      <div><label>Email</label><input id="f_email" class="input" type="email" placeholder="(optionnel)" /></div>
+
+      <div><label>Ville</label><input id="f_ville" class="input" placeholder="(optionnel)" /></div>
+      <div><label>Adresse</label><input id="f_adresse" class="input" placeholder="(optionnel)" /></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div>
+        <label>Statut</label>
+        <select id="f_statut" class="input"></select>
+      </div>
+      <div>
+        <label>Montant repère (texte libre)</label>
+        <input id="f_montant" class="input" placeholder="Ex: 10k / 50k / 100k / autre..." />
+      </div>
+    </div>
+
+    <div id="recallBox" class="card" style="margin-top:10px;display:none">
+      <b style="font-weight:950">Rappel</b>
+      <div class="two">
+        <div>
+          <label>Nouvelle date/heure de rappel</label>
+          <input id="f_rappel_date" class="input" type="datetime-local" />
+        </div>
+        <div>
+          <label>Autre numéro (si demandé)</label>
+          <input id="f_autre_num" class="input" placeholder="(optionnel)" />
+        </div>
+      </div>
+      <div class="hint">Ce bloc s’affiche si statut = “À rappeler”.</div>
+    </div>
+
+    <label>RDV (texte libre)</label>
+    <input id="f_rdv" class="input" placeholder="Ex: samedi matin / demain 15h…" />
+
+    <label>Questionnaire / texte à écrire</label>
+    <textarea id="f_questionnaire" class="input" placeholder="Écrire ici le questionnaire / réponses…"></textarea>
+
+    <label>Remarque</label>
+    <textarea id="f_remarque" class="input" placeholder="(optionnel)"></textarea>
+
+    <div class="divider"></div>
+
+    <div class="rowActions">
+      <button id="btnSave" class="btn primary">💾 Enregistrer</button>
+      <button id="btnDelete" class="btn danger hidden">🗑 Supprimer</button>
+    </div>
+
+    <div id="formMsg" class="hint" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL import -->
+<div id="importModal" class="modal hidden" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheetHead">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost small" id="btnBackImport">⬅ Retour</button>
+        <h2>Import base (Excel / CSV / TXT)</h2>
+      </div>
+      <button class="btn ghost small" id="btnImportClose">Fermer</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <div>
+        <label>Fichier</label>
+        <input id="importFile" type="file" class="input" accept=".xlsx,.xls,.csv,.txt"/>
+      </div>
+      <div>
+        <label>TXT/CSV : séparateur</label>
+        <select id="txtSep" class="input">
+          <option value="auto">Auto</option>
+          <option value=";">;</option>
+          <option value=",">,</option>
+          <option value="|">|</option>
+          <option value="\t">Tab</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:10px">
+      1) Choisis fichier → 2) mapping colonnes → 3) coche les lignes → 4) importer.
+    </div>
+
+    <div id="mapGrid" class="card" style="margin-top:10px"></div>
+
+    <div class="divider"></div>
+
+    <div class="two">
+      <button class="btn ghost" id="btnPickAllRows">✅ Tout sélectionner (lignes)</button>
+      <button class="btn ghost" id="btnUnpickAllRows">⛔ Tout décocher</button>
+    </div>
+
+    <div id="previewWrap" class="card" style="margin-top:10px">
+      <b style="font-weight:950">Aperçu (lignes)</b>
+      <div class="hint">Coche/décoche puis clique “Importer maintenant”.</div>
+      <div id="previewTable" style="overflow:auto;margin-top:10px"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <button class="btn primary" id="btnImportNow">📥 Importer maintenant</button>
+    <div id="importMsg" class="hint" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- MODAL chat -->
+<div id="chatModal" class="modal hidden" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheetHead">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn ghost small" id="btnBackChat">⬅ Retour</button>
+        <h2>💬 Chat équipe</h2>
+      </div>
+      <button class="btn ghost small" id="btnChatClose">Fermer</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="chatWrap">
+      <div id="chatLog" class="chatLog"></div>
+
+      <div class="two">
+        <div>
+          <label>Message</label>
+          <textarea id="chatText" class="input" placeholder="Écrire…"></textarea>
+          <div class="hint">Entrée = nouvelle ligne (pas d’envoi). Bouton “Envoyer”.</div>
+        </div>
+        <div>
+          <label>Pièce jointe</label>
+          <input id="chatFile" type="file" class="input" accept="image/*,audio/*" />
+          <div class="hint">Images + audio uniquement (mobile/PC).</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button id="chatSend" class="btn primary">Envoyer</button>
+        <button id="chatMarkRead" class="btn ghost">✅ Marquer comme lu</button>
+        <button id="chatWipe" class="btn danger hidden">Admin : tout supprimer</button>
+      </div>
+
+      <div class="hint" id="chatInfo"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* =========================
+   UTIL
+========================= */
+const $ = (id)=>document.getElementById(id);
+const toastEl = $("toast");
+let toastT=null;
+function toast(msg){
+  clearTimeout(toastT);
+  toastEl.textContent = msg;
+  toastEl.style.display="block";
+  toastT=setTimeout(()=>toastEl.style.display="none",2200);
+}
+function escapeHtml(s){
+  return (s||"").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function nowISO(){return new Date().toISOString();}
+function uuid(){
+  if (crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "id-"+Math.random().toString(16).slice(2)+"-"+Date.now();
+}
+function normTel(s){
+  return (s||"").toString().replace(/\D+/g,"").replace(/^0+/,"");
+}
+function todayKey(){
+  const d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+/* =========================
+   SESSION / ROLES
+========================= */
+const SESSION_KEY="crm_session_v2";
+function loadSession(){
+  try{ return JSON.parse(localStorage.getItem(SESSION_KEY)); }catch(e){ return null; }
+}
+function saveSession(sess){
+  localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+}
+function clearSession(){
+  localStorage.removeItem(SESSION_KEY);
+}
+function isAdmin(sess){ return sess && sess.role === "Admin"; }
+
+/* =========================
+   CRM DATA (IndexedDB)
+========================= */
+const DB_NAME="CRM_DB_V2";
+const DB_VER=1;
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains("prospects")){
+        const st=db.createObjectStore("prospects",{keyPath:"id"});
+        st.createIndex("ts","ts");
+      }
+      if(!db.objectStoreNames.contains("chat")){
+        const st=db.createObjectStore("chat",{keyPath:"id"});
+        st.createIndex("ts","ts");
+      }
+      if(!db.objectStoreNames.contains("meta")){
+        db.createObjectStore("meta",{keyPath:"k"});
+      }
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+
+async function idbGetAll(store){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,"readonly");
+    const req=tx.objectStore(store).getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function idbPut(store, obj){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).put(obj);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function idbDel(store, key){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).delete(key);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function idbClear(store){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,"readwrite");
+    tx.objectStore(store).clear();
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function metaGet(k){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("meta","readonly");
+    const req=tx.objectStore("meta").get(k);
+    req.onsuccess=()=>resolve(req.result ? req.result.v : null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function metaSet(k,v){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("meta","readwrite");
+    tx.objectStore("meta").put({k,v});
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+/* =========================
+   UI ELEMENTS
+========================= */
+const el = {
+  loginCard: $("loginCard"),
+  crmCard: $("crmCard"),
+  bottomNav: $("bottomNav"),
+
+  countPill: $("countPill"),
+  btnUser: $("btnUser"),
+  btnLogoutTop: $("btnLogoutTop"),
+  btnLogin: $("btnLogin"),
+  btnLogout: $("btnLogout"),
+  loginMsg: $("loginMsg"),
+
+  role: $("role"),
+  name: $("name"),
+  customRoleBox: $("customRoleBox"),
+  customRole: $("customRole"),
+  adminBox: $("adminBox"),
+  adminPass: $("adminPass"),
+
+  q: $("q"),
+  statusFilter: $("statusFilter"),
+  chipRecall: $("chipRecall"),
+  chipToday: $("chipToday"),
+  chipRdv: $("chipRdv"),
+  chipDone: $("chipDone"),
+
+  cbAll: $("cbAll"),
+  btnAdd: $("btnAdd"),
+  btnImport: $("btnImport"),
+  btnExport: $("btnExport"),
+  btnDedup: $("btnDedup"),
+  btnDeleteSel: $("btnDeleteSel"),
+  btnWipeDB: $("btnWipeDB"),
+
+  list: $("list"),
+  empty: $("empty"),
+
+  modal: $("modal"),
+  modalTitle: $("modalTitle"),
+  btnClose: $("btnClose"),
+  btnBackProspect: $("btnBackProspect"),
+  btnSave: $("btnSave"),
+  btnDelete: $("btnDelete"),
+  formMsg: $("formMsg"),
+
+  f_nom: $("f_nom"),
+  f_prenom: $("f_prenom"),
+  f_mobile: $("f_mobile"),
+  f_email: $("f_email"),
+  f_ville: $("f_ville"),
+  f_adresse: $("f_adresse"),
+  f_statut: $("f_statut"),
+  f_montant: $("f_montant"),
+  f_rappel_date: $("f_rappel_date"),
+  f_autre_num: $("f_autre_num"),
+  f_rdv: $("f_rdv"),
+  f_questionnaire: $("f_questionnaire"),
+  f_remarque: $("f_remarque"),
+  recallBox: $("recallBox"),
+
+  importModal: $("importModal"),
+  btnBackImport: $("btnBackImport"),
+  btnImportClose: $("btnImportClose"),
+  importFile: $("importFile"),
+  txtSep: $("txtSep"),
+  mapGrid: $("mapGrid"),
+  previewTable: $("previewTable"),
+  btnPickAllRows: $("btnPickAllRows"),
+  btnUnpickAllRows: $("btnUnpickAllRows"),
+  btnImportNow: $("btnImportNow"),
+  importMsg: $("importMsg"),
+
+  btnChat: $("btnChat"),
+  navChat2: $("navChat2"),
+  chatModal: $("chatModal"),
+  btnBackChat: $("btnBackChat"),
+  btnChatClose: $("btnChatClose"),
+  chatLog: $("chatLog"),
+  chatText: $("chatText"),
+  chatFile: $("chatFile"),
+  chatSend: $("chatSend"),
+  chatWipe: $("chatWipe"),
+  chatInfo: $("chatInfo"),
+  chatBadge: $("chatBadge"),
+  chatBadge2: $("chatBadge2"),
+  chatMarkRead: $("chatMarkRead"),
+
+  navTop: $("navTop"),
+  navAdd2: $("navAdd2"),
+};
+
+const STATUSES = [
+  "Nouveau",
+  "À rappeler",
+  "RDV OK",
+  "Refus",
+  "Injoignable",
+  "Traité"
+];
+
+/* =========================
+   STATE
+========================= */
+let session = loadSession();
+let prospects = [];
+let filtered = [];
+let selectedIds = new Set();
+let editingId = null;
+
+let activeQuick = {
+  recall:false,
+  today:false,
+  rdv:false,
+  done:false
+};
+
+let searchDebounceT=null;
+
+const bc = new BroadcastChannel("crm_v2");
+bc.onmessage = (ev)=>{
+  if(ev.data && ev.data.type === "prospects-changed"){
+    loadProspects(false);
+  }
+  if(ev.data && ev.data.type === "chat-changed"){
+    refreshChat(false);
+    refreshBadges();
+  }
+};
+
+/* =========================
+   LOGIN UI
+========================= */
+function updateLoginUI(){
+  el.adminBox.classList.toggle("hidden", el.role.value !== "Admin");
+  el.customRoleBox.classList.toggle("hidden", el.role.value !== "Custom");
+}
+el.role.addEventListener("change", updateLoginUI);
+
+function showApp(){
+  el.loginCard.classList.add("hidden");
+  el.crmCard.classList.remove("hidden");
+  el.bottomNav.classList.remove("hidden");
+  el.btnLogoutTop.classList.remove("hidden");
+  el.btnLogout.classList.remove("hidden");
+  el.btnUser.textContent = `👤 ${session.role} • ${session.name}`;
+  el.btnWipeDB.classList.toggle("hidden", !isAdmin(session));
+}
+function showLogin(){
+  el.loginCard.classList.remove("hidden");
+  el.crmCard.classList.add("hidden");
+  el.bottomNav.classList.add("hidden");
+  el.btnLogoutTop.classList.add("hidden");
+  el.btnLogout.classList.add("hidden");
+  el.btnUser.textContent = `👤 Connexion`;
+}
+
+el.btnLogin.addEventListener("click", ()=>{
+  const roleVal = el.role.value;
+  const nameVal = (el.name.value || "").trim();
+  const customRoleVal = (el.customRole.value || "").trim();
+
+  if(!nameVal){
+    el.loginMsg.textContent = "Veuillez saisir un nom.";
+    return;
+  }
+
+  let finalRole = roleVal;
+  if(roleVal === "Custom"){
+    if(!customRoleVal){
+      el.loginMsg.textContent = "Veuillez saisir le nom du rôle (libre).";
+      return;
+    }
+    finalRole = customRoleVal;
+  }
+
+  if(roleVal === "Admin"){
+    if(el.adminPass.value !== ADMIN_PASSWORD){
+      el.loginMsg.textContent = "Mot de passe Admin incorrect.";
+      return;
+    }
+  }
+
+  session = { role: finalRole, name: nameVal, ts: Date.now() };
+  saveSession(session);
+  el.loginMsg.textContent = "";
+  showApp();
+  initAfterLogin();
+});
+
+function doLogout(){
+  clearSession();
+  session = null;
+  location.reload();
+}
+el.btnLogout.addEventListener("click", doLogout);
+el.btnLogoutTop.addEventListener("click", doLogout);
+el.btnUser.addEventListener("click", ()=>{
+  if(session) return; // déjà connecté
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* =========================
+   PROSPECTS
+========================= */
+function fillStatusSelects(){
+  el.statusFilter.innerHTML = `<option value="">(Tous)</option>` + STATUSES.map(s=>`<option>${escapeHtml(s)}</option>`).join("");
+  el.f_statut.innerHTML = STATUSES.map(s=>`<option>${escapeHtml(s)}</option>`).join("");
+}
+
+function openModal(){
+  el.modal.classList.remove("hidden");
+  el.modal.setAttribute("aria-hidden","false");
+}
+function closeModal(){
+  el.modal.classList.add("hidden");
+  el.modal.setAttribute("aria-hidden","true");
+}
+function openImport(){
+  el.importModal.classList.remove("hidden");
+  el.importModal.setAttribute("aria-hidden","false");
+}
+function closeImport(){
+  el.importModal.classList.add("hidden");
+  el.importModal.setAttribute("aria-hidden","true");
+}
+function openChat(){
+  el.chatModal.classList.remove("hidden");
+  el.chatModal.setAttribute("aria-hidden","false");
+  refreshChat(true);
+}
+function closeChat(){
+  el.chatModal.classList.add("hidden");
+  el.chatModal.setAttribute("aria-hidden","true");
+}
+
+el.btnClose.addEventListener("click", closeModal);
+el.btnBackProspect.addEventListener("click", closeModal);
+
+el.btnImport.addEventListener("click", ()=>{ openImport(); });
+el.btnImportClose.addEventListener("click", closeImport);
+el.btnBackImport.addEventListener("click", closeImport);
+
+el.btnChat.addEventListener("click", ()=>{ openChat(); });
+el.navChat2.addEventListener("click", ()=>{ openChat(); });
+el.btnChatClose.addEventListener("click", closeChat);
+el.btnBackChat.addEventListener("click", closeChat);
+
+el.navTop.addEventListener("click", ()=>window.scrollTo({top:0,behavior:"smooth"}));
+el.navAdd2.addEventListener("click", ()=>openNewProspect());
+
+function openNewProspect(){
+  editingId = null;
+  el.modalTitle.textContent = "Ajouter un prospect";
+  el.btnDelete.classList.add("hidden");
+  el.formMsg.textContent = "";
+  setProspectForm({
+    nom:"", prenom:"", mobile:"", email:"", ville:"", adresse:"",
+    statut:"Nouveau", montant:"", rappel_date:"", autre_num:"",
+    rdv:"", questionnaire:"", remarque:""
+  });
+  openModal();
+}
+
+function setProspectForm(p){
+  el.f_nom.value = p.nom||"";
+  el.f_prenom.value = p.prenom||"";
+  el.f_mobile.value = p.mobile||"";
+  el.f_email.value = p.email||"";
+  el.f_ville.value = p.ville||"";
+  el.f_adresse.value = p.adresse||"";
+  el.f_statut.value = p.statut||"Nouveau";
+  el.f_montant.value = p.montant||"";
+  el.f_rappel_date.value = p.rappel_date||"";
+  el.f_autre_num.value = p.autre_num||"";
+  el.f_rdv.value = p.rdv||"";
+  el.f_questionnaire.value = p.questionnaire||"";
+  el.f_remarque.value = p.remarque||"";
+  toggleRecallBox();
+}
+
+function getProspectForm(){
+  return {
+    nom: (el.f_nom.value||"").trim(),
+    prenom: (el.f_prenom.value||"").trim(),
+    mobile: (el.f_mobile.value||"").trim(),
+    email: (el.f_email.value||"").trim(),
+    ville: (el.f_ville.value||"").trim(),
+    adresse: (el.f_adresse.value||"").trim(),
+    statut: el.f_statut.value,
+    montant: (el.f_montant.value||"").trim(),
+    rappel_date: el.f_rappel_date.value || "",
+    autre_num: (el.f_autre_num.value||"").trim(),
+    rdv: (el.f_rdv.value||"").trim(),
+    questionnaire: (el.f_questionnaire.value||"").trim(),
+    remarque: (el.f_remarque.value||"").trim(),
+  };
+}
+
+function toggleRecallBox(){
+  const s = el.f_statut.value;
+  el.recallBox.style.display = (s === "À rappeler") ? "block" : "none";
+}
+el.f_statut.addEventListener("change", toggleRecallBox);
+
+el.btnAdd.addEventListener("click", openNewProspect);
+
+el.btnSave.addEventListener("click", async ()=>{
+  const data = getProspectForm();
+  if(!data.mobile && !data.email && !data.nom && !data.prenom){
+    el.formMsg.textContent = "Ajoute au moins un identifiant (mobile/email/nom).";
+    return;
+  }
+
+  const base = {
+    ...data,
+    id: editingId || uuid(),
+    ts: Date.now(),
+    createdBy: session ? `${session.role}|${session.name}` : "unknown",
+    updatedAt: nowISO(),
+    recallKey: data.rappel_date ? data.rappel_date.slice(0,10) : "",
+  };
+
+  await idbPut("prospects", base);
+  bc.postMessage({type:"prospects-changed"});
+  toast("Enregistré ✅");
+  closeModal();
+  loadProspects(true);
+});
+
+el.btnDelete.addEventListener("click", async ()=>{
+  if(!editingId) return;
+  if(!confirm("Supprimer ce prospect ?")) return;
+  await idbDel("prospects", editingId);
+  bc.postMessage({type:"prospects-changed"});
+  toast("Supprimé 🗑");
+  closeModal();
+  loadProspects(true);
+});
+
+el.cbAll.addEventListener("change", ()=>{
+  const checked = el.cbAll.checked;
+  selectedIds.clear();
+  if(checked){
+    filtered.forEach(p=>selectedIds.add(p.id));
+  }
+  updateDeleteSelBtn();
+  renderList();
+});
+
+function updateDeleteSelBtn(){
+  el.btnDeleteSel.disabled = selectedIds.size === 0;
+  el.btnDeleteSel.textContent = selectedIds.size ? `🗑 Supprimer sélection (${selectedIds.size})` : "🗑 Supprimer sélection";
+}
+
+el.btnDeleteSel.addEventListener("click", async ()=>{
+  if(selectedIds.size === 0) return;
+  if(!confirm(`Supprimer ${selectedIds.size} prospect(s) ?`)) return;
+  const ids=[...selectedIds];
+  for(const id of ids){
+    await idbDel("prospects", id);
+  }
+  selectedIds.clear();
+  el.cbAll.checked=false;
+  updateDeleteSelBtn();
+  bc.postMessage({type:"prospects-changed"});
+  toast("Sélection supprimée ✅");
+  loadProspects(true);
+});
+
+el.btnWipeDB.addEventListener("click", async ()=>{
+  if(!isAdmin(session)) return;
+  if(!confirm("TOUT supprimer (BDD prospects) ?")) return;
+  await idbClear("prospects");
+  selectedIds.clear();
+  bc.postMessage({type:"prospects-changed"});
+  toast("BDD supprimée ✅");
+  loadProspects(true);
+});
+
+el.btnDedup.addEventListener("click", async ()=>{
+  // Dédup par mobile normalisé OU email
+  const all = await idbGetAll("prospects");
+  const seenTel = new Set();
+  const seenEmail = new Set();
+  const toDelete = [];
+  // plus récent garde
+  all.sort((a,b)=>b.ts-a.ts);
+  for(const p of all){
+    const tel = normTel(p.mobile);
+    const em = (p.email||"").trim().toLowerCase();
+    const keyT = tel ? "t:"+tel : "";
+    const keyE = em ? "e:"+em : "";
+    let dup=false;
+    if(keyT && seenTel.has(keyT)) dup=true;
+    if(keyE && seenEmail.has(keyE)) dup=true;
+    if(dup) toDelete.push(p.id);
+    if(keyT) seenTel.add(keyT);
+    if(keyE) seenEmail.add(keyE);
+  }
+  if(toDelete.length===0){ toast("Aucun doublon ✅"); return; }
+  if(!confirm(`Supprimer ${toDelete.length} doublon(s) ?`)) return;
+  for(const id of toDelete) await idbDel("prospects", id);
+  bc.postMessage({type:"prospects-changed"});
+  toast("Doublons supprimés ✅");
+  loadProspects(true);
+});
+
+function computeFilters(){
+  const q = (el.q.value||"").trim().toLowerCase();
+  const st = el.statusFilter.value || "";
+
+  filtered = prospects.filter(p=>{
+    if(st && p.statut !== st) return false;
+
+    if(activeQuick.recall && p.statut !== "À rappeler") return false;
+    if(activeQuick.rdv && p.statut !== "RDV OK") return false;
+    if(activeQuick.done && p.statut !== "Traité") return false;
+
+    if(activeQuick.today){
+      // rappel aujourd'hui OU statut À rappeler sans date (à faire)
+      const rk = p.recallKey || "";
+      const t = todayKey();
+      if(!(rk === t || (p.statut==="À rappeler" && !rk))) return false;
+    }
+
+    if(q){
+      const blob = [
+        p.nom,p.prenom,p.mobile,p.email,p.ville,p.adresse,p.statut,p.rdv,p.montant,p.questionnaire,p.remarque
+      ].join(" ").toLowerCase();
+      if(!blob.includes(q)) return false;
+    }
+    return true;
+  });
+
+  el.countPill.textContent = `${filtered.length} prospect(s)`;
+  el.empty.classList.toggle("hidden", filtered.length !== 0);
+  updateDeleteSelBtn();
+}
+
+function badgeForStatus(s){
+  if(s==="Nouveau") return `<span class="badge blue">Nouveau</span>`;
+  if(s==="À rappeler") return `<span class="badge orange">À rappeler</span>`;
+  if(s==="RDV OK") return `<span class="badge green">RDV OK</span>`;
+  if(s==="Traité") return `<span class="badge gray">Traité</span>`;
+  if(s==="Injoignable") return `<span class="badge purple">Injoignable</span>`;
+  return `<span class="badge red">${escapeHtml(s||"Statut")}</span>`;
+}
+
+function renderList(){
+  // rendu optimisé (fragment)
+  el.list.innerHTML="";
+  const frag = document.createDocumentFragment();
+
+  // limite affichage si énorme (anti freeze)
+  const MAX_SHOW = 250;
+  const arr = filtered.slice(0, MAX_SHOW);
+
+  for(const p of arr){
+    const div=document.createElement("div");
+    div.className="row";
+    const title = `${escapeHtml((p.nom||"").toUpperCase())} ${escapeHtml(p.prenom||"")}`.trim() || "(Sans nom)";
+    const tel = p.mobile ? escapeHtml(p.mobile) : "—";
+    const em = p.email ? escapeHtml(p.email) : "—";
+    const ville = p.ville ? escapeHtml(p.ville) : "—";
+    const recall = p.rappel_date ? `Rappel: ${escapeHtml(p.rappel_date.replace("T"," ").slice(0,16))}` : "";
+    const rdv = p.rdv ? `RDV: ${escapeHtml(p.rdv)}` : "";
+    const mrep = p.montant ? `Montant: ${escapeHtml(p.montant)}` : "";
+
+    const checked = selectedIds.has(p.id) ? "checked" : "";
+
+    div.innerHTML = `
+      <div class="rowTop">
+        <div style="flex:1">
+          <h3>${title}</h3>
+          <div class="meta">📞 ${tel} • ✉ ${em} • 🏙 ${ville}</div>
+          <div class="meta">${escapeHtml([recall, rdv, mrep].filter(Boolean).join(" • "))}</div>
+          <div class="badges">
+            ${badgeForStatus(p.statut)}
+            ${p.updatedAt ? `<span class="badge gray">MAJ: ${escapeHtml(p.updatedAt.slice(0,10))}</span>` : ""}
+          </div>
+        </div>
+        <div class="selBox" title="Sélection">
+          <input class="cb cbRow" data-id="${p.id}" type="checkbox" ${checked}/>
+        </div>
+      </div>
+
+      <div class="rowActions">
+        <button class="btn ghost small btnEdit" data-id="${p.id}">✏ Modifier</button>
+        <button class="btn danger small btnDel" data-id="${p.id}">🗑 Supprimer</button>
+      </div>
+    `;
+    frag.appendChild(div);
+  }
+
+  if(filtered.length > MAX_SHOW){
+    const more=document.createElement("div");
+    more.className="hint";
+    more.style.textAlign="center";
+    more.textContent = `Affichage limité à ${MAX_SHOW} résultats (anti-freeze). Utilisez la recherche/filtre.`;
+    frag.appendChild(more);
+  }
+
+  el.list.appendChild(frag);
+}
+
+el.list.addEventListener("click", async (ev)=>{
+  const t = ev.target;
+  if(t.classList.contains("btnEdit")){
+    const id=t.getAttribute("data-id");
+    const p = prospects.find(x=>x.id===id);
+    if(!p) return;
+    editingId=id;
+    el.modalTitle.textContent = "Modifier prospect";
+    el.btnDelete.classList.remove("hidden");
+    el.formMsg.textContent = "";
+    setProspectForm(p);
+    openModal();
+  }
+  if(t.classList.contains("btnDel")){
+    const id=t.getAttribute("data-id");
+    if(!confirm("Supprimer ce prospect ?")) return;
+    await idbDel("prospects", id);
+    selectedIds.delete(id);
+    bc.postMessage({type:"prospects-changed"});
+    toast("Supprimé 🗑");
+    loadProspects(true);
+  }
+});
+
+el.list.addEventListener("change", (ev)=>{
+  const t = ev.target;
+  if(t.classList.contains("cbRow")){
+    const id=t.getAttribute("data-id");
+    if(t.checked) selectedIds.add(id); else selectedIds.delete(id);
+    updateDeleteSelBtn();
+    // si un seul décoché => cbAll off
+    if(!t.checked) el.cbAll.checked=false;
+  }
+});
+
+function setChip(btn, on){
+  btn.classList.toggle("on", !!on);
+}
+function toggleQuick(k){
+  activeQuick[k] = !activeQuick[k];
+  // option: rendre exclusifs certains
+  setChip(el.chipRecall, activeQuick.recall);
+  setChip(el.chipToday, activeQuick.today);
+  setChip(el.chipRdv, activeQuick.rdv);
+  setChip(el.chipDone, activeQuick.done);
+  computeFilters();
+  renderList();
+}
+el.chipRecall.addEventListener("click", ()=>toggleQuick("recall"));
+el.chipToday.addEventListener("click", ()=>toggleQuick("today"));
+el.chipRdv.addEventListener("click", ()=>toggleQuick("rdv"));
+el.chipDone.addEventListener("click", ()=>toggleQuick("done"));
+
+el.statusFilter.addEventListener("change", ()=>{
+  computeFilters(); renderList();
+});
+
+el.q.addEventListener("input", ()=>{
+  clearTimeout(searchDebounceT);
+  searchDebounceT=setTimeout(()=>{
+    computeFilters(); renderList();
+  }, 180);
+});
+
+async function loadProspects(render=true){
+  prospects = await idbGetAll("prospects");
+  // tri récent -> ancien
+  prospects.sort((a,b)=>b.ts-a.ts);
+
+  // reset selection if items removed
+  const ids = new Set(prospects.map(p=>p.id));
+  for(const s of [...selectedIds]) if(!ids.has(s)) selectedIds.delete(s);
+  if(selectedIds.size===0) el.cbAll.checked=false;
+
+  computeFilters();
+  if(render) requestAnimationFrame(renderList);
+}
+
+/* =========================
+   EXPORT
+========================= */
+el.btnExport.addEventListener("click", ()=>{
+  if(!prospects.length){ toast("Aucun prospect"); return; }
+  const data = filtered.map(p=>({
+    Nom: p.nom||"",
+    Prenom: p.prenom||"",
+    Mobile: p.mobile||"",
+    Email: p.email||"",
+    Ville: p.ville||"",
+    Adresse: p.adresse||"",
+    Statut: p.statut||"",
+    MontantRepere: p.montant||"",
+    RappelDate: p.rappel_date||"",
+    AutreNumero: p.autre_num||"",
+    RDV: p.rdv||"",
+    Questionnaire: p.questionnaire||"",
+    Remarque: p.remarque||"",
+    UpdatedAt: p.updatedAt||""
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Prospects");
+  XLSX.writeFile(wb, `CRM_Prospects_${todayKey()}.xlsx`);
+});
+
+/* =========================
+   IMPORT (Excel/CSV/TXT)
+========================= */
+let importRows = [];
+let importHeaders = [];
+let importPick = [];
+let importMap = {}; // field -> header
+
+const FIELD_OPTIONS = [
+  {k:"nom", label:"Nom"},
+  {k:"prenom", label:"Prénom"},
+  {k:"mobile", label:"Mobile"},
+  {k:"email", label:"Email"},
+  {k:"ville", label:"Ville"},
+  {k:"adresse", label:"Adresse"},
+  {k:"statut", label:"Statut"},
+  {k:"montant", label:"Montant repère"},
+  {k:"rappel_date", label:"Rappel date"},
+  {k:"autre_num", label:"Autre numéro"},
+  {k:"rdv", label:"RDV"},
+  {k:"questionnaire", label:"Questionnaire"},
+  {k:"remarque", label:"Remarque"},
+];
+
+function guessMapping(headers){
+  const h = headers.map(x=>(x||"").toLowerCase());
+  const find = (arr)=> arr.map(a=>a.toLowerCase()).findIndex(k=>h.includes(k));
+  const pick = (arr)=> {
+    for(const a of arr){
+      const idx = h.indexOf(a.toLowerCase());
+      if(idx>=0) return headers[idx];
+    }
+    return "";
+  };
+  return {
+    nom: pick(["nom","lastname","last name"]),
+    prenom: pick(["prenom","prénom","firstname","first name"]),
+    mobile: pick(["mobile","tel","téléphone","telephone","phone","gsm"]),
+    email: pick(["email","e-mail","mail"]),
+    ville: pick(["ville","city"]),
+    adresse: pick(["adresse","address"]),
+    statut: pick(["statut","status"]),
+    montant: pick(["montant","montant repere","montant repère","amount"]),
+    rappel_date: pick(["rappel","rappel date","rappel_date","recall"]),
+    autre_num: pick(["autre numero","autre numéro","autre_num"]),
+    rdv: pick(["rdv","rendez-vous","appointment"]),
+    questionnaire: pick(["questionnaire","texte","notes","infos"]),
+    remarque: pick(["remarque","commentaire","comment"]),
+  };
+}
+
+function renderMapping(){
+  if(!importHeaders.length){
+    el.mapGrid.innerHTML = `<div class="hint">Chargez un fichier pour afficher le mapping.</div>`;
+    return;
+  }
+  const opts = (selected)=> {
+    const o = [`<option value="">(ignorer)</option>`].concat(
+      importHeaders.map(h=>`<option value="${escapeHtml(h)}" ${h===selected?"selected":""}>${escapeHtml(h)}</option>`)
+    );
+    return o.join("");
+  };
+
+  const guess = guessMapping(importHeaders);
+  // initialise si vide
+  if(!Object.keys(importMap).length) importMap = {...guess};
+
+  el.mapGrid.innerHTML = `
+    <b style="font-weight:950">Mapping colonnes</b>
+    <div class="hint">Choisir quelle colonne du fichier correspond à chaque champ CRM.</div>
+    <div class="divider"></div>
+    <div class="three">
+      ${FIELD_OPTIONS.map(f=>`
+        <div>
+          <label>${escapeHtml(f.label)}</label>
+          <select class="input mapSel" data-k="${f.k}">
+            ${opts(importMap[f.k]||"")}
+          </select>
+        </div>
+      `).join("")}
+    </div>
+  `;
+
+  // bind
+  el.mapGrid.querySelectorAll(".mapSel").forEach(sel=>{
+    sel.addEventListener("change", ()=>{
+      importMap[sel.getAttribute("data-k")] = sel.value;
+      renderPreview();
+    });
+  });
+}
+
+function parseFileToRows(file, sepMode){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onerror = ()=>reject(reader.error);
+
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    if(ext==="xlsx" || ext==="xls"){
+      reader.onload = ()=>{
+        try{
+          const data = new Uint8Array(reader.result);
+          const wb = XLSX.read(data, {type:"array"});
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(ws, {defval:""});
+          resolve(json);
+        }catch(e){ reject(e); }
+      };
+      reader.readAsArrayBuffer(file);
+      return;
+    }
+
+    // CSV/TXT
+    reader.onload = ()=>{
+      const text = (reader.result || "").toString();
+      let sep = ";";
+      if(sepMode==="auto"){
+        const counts = {
+          ";": (text.match(/;/g)||[]).length,
+          ",": (text.match(/,/g)||[]).length,
+          "|": (text.match(/\|/g)||[]).length,
+          "\t": (text.match(/\t/g)||[]).length,
+        };
+        sep = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0];
+      }else{
+        sep = sepMode === "\\t" ? "\t" : sepMode;
+      }
+      const lines = text.split(/\r?\n/).filter(l=>l.trim().length);
+      if(lines.length===0) return resolve([]);
+      const headers = lines[0].split(sep).map(x=>x.trim());
+      const out=[];
+      for(let i=1;i<lines.length;i++){
+        const cols = lines[i].split(sep);
+        const obj={};
+        headers.forEach((h,idx)=>obj[h]= (cols[idx] ?? "").trim());
+        out.push(obj);
+      }
+      resolve(out);
+    };
+    reader.readAsText(file);
+  });
+}
+
+function getVal(row, header){
+  if(!header) return "";
+  return (row[header] ?? "").toString().trim();
+}
+
+function buildImportedProspect(row){
+  const p = {
+    nom: getVal(row, importMap.nom),
+    prenom: getVal(row, importMap.prenom),
+    mobile: getVal(row, importMap.mobile),
+    email: getVal(row, importMap.email),
+    ville: getVal(row, importMap.ville),
+    adresse: getVal(row, importMap.adresse),
+    statut: getVal(row, importMap.statut) || "Nouveau",
+    montant: getVal(row, importMap.montant),
+    rappel_date: getVal(row, importMap.rappel_date),
+    autre_num: getVal(row, importMap.autre_num),
+    rdv: getVal(row, importMap.rdv),
+    questionnaire: getVal(row, importMap.questionnaire),
+    remarque: getVal(row, importMap.remarque),
+  };
+
+  // normalise statut si inconnu
+  if(!STATUSES.includes(p.statut)) p.statut = "Nouveau";
+
+  return {
+    ...p,
+    id: uuid(),
+    ts: Date.now(),
+    createdBy: session ? `${session.role}|${session.name}` : "import",
+    updatedAt: nowISO(),
+    recallKey: p.rappel_date ? p.rappel_date.slice(0,10) : "",
+  };
+}
+
+function renderPreview(){
+  if(!importRows.length){
+    el.previewTable.innerHTML = `<div class="hint">Aucune ligne.</div>`;
+    return;
+  }
+  // table preview
+  const cols = ["sel","nom","prenom","mobile","email","ville","statut"];
+  const head = `<tr>${cols.map(c=>`<th style="text-align:left;padding:8px;border-bottom:1px solid rgba(0,0,0,.08)">${escapeHtml(c.toUpperCase())}</th>`).join("")}</tr>`;
+  const body = importRows.slice(0,250).map((row,idx)=>{
+    const p = buildImportedProspect(row);
+    const checked = importPick[idx] ? "checked" : "";
+    return `<tr>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)"><input class="cb pickRow" data-i="${idx}" type="checkbox" ${checked}></td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.nom)}</td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.prenom)}</td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.mobile)}</td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.email)}</td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.ville)}</td>
+      <td style="padding:8px;border-bottom:1px solid rgba(0,0,0,.06)">${escapeHtml(p.statut)}</td>
+    </tr>`;
+  }).join("");
+
+  const note = importRows.length>250 ? `<div class="hint">Aperçu limité à 250 lignes.</div>` : "";
+  el.previewTable.innerHTML = `
+    ${note}
+    <table style="width:100%;border-collapse:collapse">
+      <thead>${head}</thead>
+      <tbody>${body}</tbody>
+    </table>
+  `;
+
+  el.previewTable.querySelectorAll(".pickRow").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const i = Number(cb.getAttribute("data-i"));
+      importPick[i] = cb.checked;
+    });
+  });
+}
+
+el.importFile.addEventListener("change", async ()=>{
+  const file = el.importFile.files && el.importFile.files[0];
+  if(!file) return;
+
+  el.importMsg.textContent = "Lecture du fichier…";
+  try{
+    const rows = await parseFileToRows(file, el.txtSep.value);
+    importRows = rows || [];
+    importHeaders = Object.keys(importRows[0] || {});
+    importPick = new Array(importRows.length).fill(true);
+    importMap = {}; // reset pour recalcul
+    renderMapping();
+    renderPreview();
+    el.importMsg.textContent = `${importRows.length} ligne(s) détectée(s).`;
+  }catch(e){
+    console.error(e);
+    el.importMsg.textContent = "Erreur lecture fichier.";
+  }
+});
+
+el.btnPickAllRows.addEventListener("click", ()=>{
+  importPick = new Array(importRows.length).fill(true);
+  renderPreview();
+});
+el.btnUnpickAllRows.addEventListener("click", ()=>{
+  importPick = new Array(importRows.length).fill(false);
+  renderPreview();
+});
+
+el.btnImportNow.addEventListener("click", async ()=>{
+  if(!importRows.length){ el.importMsg.textContent="Aucune ligne."; return; }
+  const picked = importRows.filter((_,i)=>!!importPick[i]);
+  if(picked.length===0){ el.importMsg.textContent="Aucune ligne cochée."; return; }
+
+  el.importMsg.textContent = "Import en cours…";
+  let count=0;
+  for(const row of picked){
+    const p = buildImportedProspect(row);
+    await idbPut("prospects", p);
+    count++;
+    // éviter freeze énorme
+    if(count % 200 === 0) await new Promise(r=>setTimeout(r,0));
+  }
+
+  bc.postMessage({type:"prospects-changed"});
+  el.importMsg.textContent = `Import terminé ✅ (${count} ajoutés)`;
+  toast(`Import ✅ ${count}`);
+  loadProspects(true);
+});
+
+/* =========================
+   CHAT (IndexedDB + BroadcastChannel)
+========================= */
+const CHAT_READ_PREFIX = "chat_read_v2_"; // par role+name
+
+function chatReadKey(sess){
+  return CHAT_READ_PREFIX + (sess ? (sess.role+"|"+sess.name) : "guest");
+}
+async function getLastReadTs(sess){
+  const k = chatReadKey(sess);
+  const v = await metaGet(k);
+  return Number(v||0);
+}
+async function setLastReadTs(sess, ts){
+  const k = chatReadKey(sess);
+  await metaSet(k, Number(ts||0));
+}
+
+function canEditOrDelete(msg, sess){
+  if(!sess) return false;
+  if(isAdmin(sess)) return true;
+  return msg.whoKey === (sess.role+"|"+sess.name);
+}
+
+function fileToStoredAttachment(file){
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onerror = ()=>reject(reader.error);
+    reader.onload = ()=>{
+      resolve({
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        data: reader.result, // ArrayBuffer
+      });
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+function attachmentToURL(att){
+  if(!att || !att.data) return "";
+  const blob = new Blob([att.data], {type: att.type || "application/octet-stream"});
+  return URL.createObjectURL(blob);
+}
+
+async function chatSendMessage(){
+  if(!session){ toast("Reconnectez-vous"); return; }
+  const txt = (el.chatText.value||"").trim();
+  const file = el.chatFile.files && el.chatFile.files[0];
+
+  if(!txt && !file){ toast("Message vide"); return; }
+
+  let att=null;
+  if(file){
+    const ok = (file.type||"").startsWith("image/") || (file.type||"").startsWith("audio/");
+    if(!ok){ toast("Fichier non autorisé"); return; }
+    att = await fileToStoredAttachment(file);
+  }
+
+  const msg = {
+    id: uuid(),
+    ts: Date.now(),
+    txt,
+    edited: false,
+    whoName: session.name,
+    whoRole: session.role,
+    whoKey: session.role+"|"+session.name,
+    att
+  };
+
+  await idbPut("chat", msg);
+  el.chatText.value="";
+  el.chatFile.value="";
+  bc.postMessage({type:"chat-changed"});
+  refreshChat(true);
+  refreshBadges();
+}
+
+el.chatSend.addEventListener("click", ()=>chatSendMessage());
+
+el.chatWipe.addEventListener("click", async ()=>{
+  if(!isAdmin(session)) return;
+  if(!confirm("Tout supprimer (chat) ?")) return;
+  await idbClear("chat");
+  bc.postMessage({type:"chat-changed"});
+  toast("Chat supprimé");
+  refreshChat(true);
+  refreshBadges();
+});
+
+el.chatMarkRead.addEventListener("click", async ()=>{
+  if(!session) return;
+  const msgs = await idbGetAll("chat");
+  const last = msgs.reduce((m,x)=>Math.max(m, x.ts||0), 0);
+  await setLastReadTs(session, last);
+  toast("Marqué comme lu ✅");
+  refreshBadges();
+});
+
+async function refreshChat(autoScroll){
+  if(!session) return;
+
+  const msgs = await idbGetAll("chat");
+  msgs.sort((a,b)=>(a.ts||0)-(b.ts||0));
+
+  el.chatWipe.classList.toggle("hidden", !isAdmin(session));
+  el.chatInfo.textContent = `Connecté: ${session.role} • ${session.name}`;
+
+  el.chatLog.innerHTML="";
+  const frag=document.createDocumentFragment();
+
+  // anti-freeze : limiter affichage à 400 derniers
+  const MAX=400;
+  const slice = msgs.length>MAX ? msgs.slice(msgs.length-MAX) : msgs;
+
+  for(const m of slice){
+    const div=document.createElement("div");
+    div.className="msg";
+
+    const time = new Date(m.ts||Date.now()).toLocaleString();
+    const header = `
+      <div class="msgTop">
+        <div class="who">${escapeHtml(m.whoRole)} • ${escapeHtml(m.whoName)} ${m.edited ? '<span class="muted">(modifié)</span>' : ''}</div>
+        <div class="time">${escapeHtml(time)}</div>
+      </div>
+    `;
+    const body = m.txt ? `<div class="bubble">${escapeHtml(m.txt)}</div>` : `<div class="bubble muted">(Pièce jointe)</div>`;
+
+    let attHtml = "";
+    if(m.att){
+      const url = attachmentToURL(m.att);
+      if((m.att.type||"").startsWith("image/")){
+        attHtml = `<div class="attWrap"><img class="attImg" src="${url}" alt="image"/></div>`;
+      }else if((m.att.type||"").startsWith("audio/")){
+        attHtml = `<div class="attWrap"><audio class="attAudio" controls src="${url}"></audio></div>`;
+      }
+    }
+
+    let btns = "";
+    if(canEditOrDelete(m, session)){
+      btns = `
+        <div class="msgBtns">
+          <button class="btn ghost small" data-act="edit" data-id="${m.id}">✏ Modifier</button>
+          <button class="btn danger small" data-act="del" data-id="${m.id}">🗑 Supprimer</button>
+        </div>
+      `;
+    }
+
+    div.innerHTML = header + body + attHtml + btns;
+    frag.appendChild(div);
+  }
+
+  el.chatLog.appendChild(frag);
+
+  if(autoScroll){
+    el.chatLog.scrollTop = el.chatLog.scrollHeight;
+  }
+}
+
+el.chatLog.addEventListener("click", async (ev)=>{
+  const t = ev.target;
+  if(!t || !t.getAttribute) return;
+  const act = t.getAttribute("data-act");
+  const id = t.getAttribute("data-id");
+  if(!act || !id) return;
+
+  const msgs = await idbGetAll("chat");
+  const msg = msgs.find(x=>x.id===id);
+  if(!msg) return;
+
+  if(!canEditOrDelete(msg, session)) return;
+
+  if(act==="del"){
+    if(!confirm("Supprimer ce message (pour tous) ?")) return;
+    await idbDel("chat", id);
+    bc.postMessage({type:"chat-changed"});
+    toast("Message supprimé");
+    refreshChat(false);
+    refreshBadges();
+  }
+
+  if(act==="edit"){
+    const newTxt = prompt("Modifier le message :", msg.txt||"");
+    if(newTxt === null) return;
+    msg.txt = (newTxt||"").trim();
+    msg.edited = true;
+    await idbPut("chat", msg);
+    bc.postMessage({type:"chat-changed"});
+    toast("Message modifié");
+    refreshChat(false);
+    refreshBadges();
+  }
+});
+
+async function refreshBadges(){
+  if(!session) return;
+  const msgs = await idbGetAll("chat");
+  const last = msgs.reduce((m,x)=>Math.max(m, x.ts||0), 0);
+  const lastRead = await getLastReadTs(session);
+
+  const unread = msgs.filter(m=>(m.ts||0) > lastRead).length;
+
+  const show = (n)=>{
+    if(n>0){
+      el.chatBadge.textContent = n>99 ? "99+" : String(n);
+      el.chatBadge.style.display="inline-block";
+      el.chatBadge2.textContent = n>99 ? "99+" : String(n);
+      el.chatBadge2.style.display="inline-block";
+    }else{
+      el.chatBadge.style.display="none";
+      el.chatBadge2.style.display="none";
+    }
+  };
+  show(unread);
+}
+
+/* =========================
+   INIT
+========================= */
+function initAfterLogin(){
+  fillStatusSelects();
+  loadProspects(true);
+  refreshBadges();
+  // pré-marquer lu si première fois
+  setTimeout(async ()=>{
+    const lr = await getLastReadTs(session);
+    if(!lr){
+      const msgs = await idbGetAll("chat");
+      const last = msgs.reduce((m,x)=>Math.max(m, x.ts||0), 0);
+      await setLastReadTs(session, last);
+      refreshBadges();
+    }
+  }, 350);
+}
+
+function init(){
+  fillStatusSelects();
+  updateLoginUI();
+
+  if(session){
+    showApp();
+    initAfterLogin();
+  }else{
+    showLogin();
+  }
+}
+
+init();
+</script>
+</body>
+</html>

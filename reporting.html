@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reporting VICIdial</title>
+
+<style>
+body{margin:0;font-family:system-ui;background:#f4f7ff}
+.wrap{max-width:1000px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 10px 22px rgba(0,0,0,.08)}
+.btn{padding:10px 14px;border-radius:12px;border:0;font-weight:800;cursor:pointer}
+.primary{background:#0b57d0;color:#fff}
+.ghost{background:#fff;border:1px solid #ccc}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.stat{display:flex;justify-content:space-between}
+.small{font-size:12px;color:#666}
+input{padding:10px;border-radius:12px;border:1px solid #ccc;width:100%}
+a{color:#0b57d0;font-weight:800;text-decoration:none}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<div class="card">
+<h2> Reporting VICIdial</h2>
+
+<input type="file" id="file" accept=".csv">
+
+<div class="grid" style="margin-top:8px">
+<input type="date" id="day">
+<input type="week" id="week">
+<input type="month" id="month">
+</div>
+
+<div style="display:flex;gap:10px;margin-top:10px">
+<button class="btn primary" onclick="load()">Importer</button>
+<button class="btn ghost" onclick="location.reload()">Reset</button>
+</div>
+
+<div class="small">Choisir UN filtre (jour OU semaine OU mois)</div>
+</div>
+
+<div class="card">
+<h3> Appels par USER</h3>
+<div id="users"></div>
+</div>
+
+<div class="card">
+<h3> Statuts</h3>
+<div id="stats"></div>
+</div>
+
+<div class="card">
+<h3> RDV OK</h3>
+<div id="rdv"></div>
+</div>
+
+</div>
+
+<script>
+
+const MAP={
+ SALE:"RDV OK",
+ NA:"Pas intéressé",
+ DROP:"Raccroché",
+ CALLBK:"À rappeler",
+ VM:"Répondeur",
+ DC:"Injoignable"
+};
+
+function load(){
+
+const f=file.files[0];
+if(!f) return alert("Choisir CSV");
+
+const dayVal=day.value;
+const weekVal=week.value;
+const monthVal=month.value;
+
+const reader=new FileReader();
+
+reader.onload=e=>{
+
+const lines=e.target.result.split("\n");
+
+const byUser={},byStatus={},rdvRaw=[];
+const seen=new Set();
+
+lines.slice(1).forEach(l=>{
+
+const c=l.split(",");
+if(c.length<4) return;
+
+const user=c[0]?.trim();
+const stRaw=c[1]?.trim();
+const phone=c[2]?.trim();
+const date=c[3]?.trim();
+const rec=c[4]?.trim()||"";
+
+if(!user||!date) return;
+
+const d=new Date(date);
+
+if(dayVal && d.toISOString().slice(0,10)!==dayVal) return;
+if(weekVal){
+ const w=new Date(weekVal);
+ const e2=new Date(w); e2.setDate(w.getDate()+7);
+ if(d<w||d>e2) return;
+}
+if(monthVal && d.toISOString().slice(0,7)!==monthVal) return;
+
+/* doublon */
+const k=user+"_"+phone;
+if(seen.has(k)) return;
+seen.add(k);
+
+const st=MAP[stRaw]||stRaw||"Autre";
+
+byUser[user]=(byUser[user]||0)+1;
+byStatus[st]=(byStatus[st]||0)+1;
+
+if(st==="RDV OK"){
+ rdvRaw.push({user,phone,rec});
+}
+
+});
+
+/* AFFICHAGE */
+
+users.innerHTML="";
+Object.keys(byUser).forEach(u=>{
+ users.innerHTML+=`<div class="stat"><b>${u}</b>${byUser[u]}</div>`;
+});
+
+stats.innerHTML="";
+Object.keys(byStatus).forEach(s=>{
+ stats.innerHTML+=`<div class="stat"><b>${s}</b>${byStatus[s]}</div>`;
+});
+
+rdv.innerHTML="";
+rdvRaw.forEach((r,i)=>{
+ rdv.innerHTML+=`
+ <div id="r${i}" style="margin:6px 0">
+ <span onclick="edit(this)">Agent ${r.user} – ${r.phone}</span>
+ ${r.rec?`<a href="${r.rec}" target="_blank">Lien</a>`:""}
+ <button onclick="document.getElementById('r${i}').remove()"></button>
+ </div>`;
+});
+
+};
+
+reader.readAsText(f);
+}
+
+function edit(el){
+ const t=prompt("Modifier :",el.innerText);
+ if(t!==null) el.innerText=t;
+}
+</script>
+
+</body>
+</html>
